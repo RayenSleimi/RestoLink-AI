@@ -1,0 +1,64 @@
+﻿date;restaurant_id;restaurant;canal;risque
+2026-11-01;R01;Tunis Centre;A emporter;0.23865234
+2026-11-02;R01;Tunis Centre;A emporter;0.15429877
+2026-11-03;R01;Tunis Centre;A emporter;0.16214684
+2026-11-04;R01;Tunis Centre;A emporter;0.18199556
+2026-11-05;R01;Tunis Centre;A emporter;0.18969369
+2026-11-06;R01;Tunis Centre;A emporter;0.25420181
+2026-11-07;R01;Tunis Centre;A emporter;0.28285648
+2026-11-01;R01;Tunis Centre;Livraison;0.13732808
+2026-11-02;R01;Tunis Centre;Livraison;0.07343739
+2026-11-03;R01;Tunis Centre;Livraison;0.07343739
+2026-11-04;R01;Tunis Centre;Livraison;0.08486335
+2026-11-05;R01;Tunis Centre;Livraison;0.09026495
+2026-11-06;R01;Tunis Centre;Livraison;0.15634125
+2026-11-07;R01;Tunis Centre;Livraison;0.17108228
+2026-11-01;R01;Tunis Centre;Sur place;0.23091934
+2026-11-02;R01;Tunis Centre;Sur place;0.14943147
+2026-11-03;R01;Tunis Centre;Sur place;0.14687049
+2026-11-04;R01;Tunis Centre;Sur place;0.17035299
+2026-11-05;R01;Tunis Centre;Sur place;0.18790984
+2026-11-06;R01;Tunis Centre;Sur place;0.25823205
+2026-11-07;R01;Tunis Centre;Sur place;0.27695007
+2026-11-01;R02;Ariana Jardin;A emporter;0.74543423
+2026-11-02;R02;Ariana Jardin;A emporter;0.75971145
+2026-11-03;R02;Ariana Jardin;A emporter;0.71071154
+2026-11-04;R02;Ariana Jardin;A emporter;0.71634292
+2026-11-05;R02;Ariana Jardin;A emporter;0.72097087
+2026-11-06;R02;Ariana Jardin;A emporter;0.72481754
+2026-11-07;R02;Ariana Jardin;A emporter;0.71548612
+2026-11-01;R02;Ariana Jardin;Livraison;0.69210615
+2026-11-02;R02;Ariana Jardin;Livraison;0.71462411
+2026-11-03;R02;Ariana Jardin;Livraison;0.71462411
+2026-11-04;R02;Ariana Jardin;Livraison;0.76318491
+2026-11-05;R02;Ariana Jardin;Livraison;0.76312953
+2026-11-06;R02;Ariana Jardin;Livraison;0.77000162
+2026-11-07;R02;Ariana Jardin;Livraison;0.71850389
+2026-11-01;R02;Ariana Jardin;Sur place;0.74894550
+2026-11-02;R02;Ariana Jardin;Sur place;0.76233564
+2026-11-03;R02;Ariana Jardin;Sur place;0.76172798
+2026-11-04;R02;Ariana Jardin;Sur place;0.76803295
+2026-11-05;R02;Ariana Jardin;Sur place;0.76797836
+2026-11-06;R02;Ariana Jardin;Sur place;0.77065909
+2026-11-07;R02;Ariana Jardin;Sur place;0.80985476
+2026-11-01;R03;Sousse Corniche;A emporter;0.22843715
+2026-11-02;R03;Sousse Corniche;A emporter;0.15043274
+2026-11-03;R03;Sousse Corniche;A emporter;0.15043274
+2026-11-04;R03;Sousse Corniche;A emporter;0.16431177
+2026-11-05;R03;Sousse Corniche;A emporter;0.17334801
+2026-11-06;R03;Sousse Corniche;A emporter;0.23909062
+2026-11-07;R03;Sousse Corniche;A emporter;0.27737910
+2026-11-01;R03;Sousse Corniche;Livraison;0.17455333
+2026-11-02;R03;Sousse Corniche;Livraison;0.10274523
+2026-11-03;R03;Sousse Corniche;Livraison;0.10274523
+2026-11-04;R03;Sousse Corniche;Livraison;0.11175599
+2026-11-05;R03;Sousse Corniche;Livraison;0.12114137
+2026-11-06;R03;Sousse Corniche;Livraison;0.22475307
+2026-11-07;R03;Sousse Corniche;Livraison;0.25057491
+2026-11-01;R03;Sousse Corniche;Sur place;0.22969307
+2026-11-02;R03;Sousse Corniche;Sur place;0.16735195
+2026-11-03;R03;Sousse Corniche;Sur place;0.15859214
+2026-11-04;R03;Sousse Corniche;Sur place;0.17883379
+2026-11-05;R03;Sousse Corniche;Sur place;0.18581384
+2026-11-06;R03;Sousse Corniche;Sur place;0.26893803
+2026-11-07;R03;Sousse Corniche;Sur place;0.30610829

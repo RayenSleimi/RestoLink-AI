@@ -1,0 +1,662 @@
+// RestoLink AI — Répertoire des mesures du PBIX et des deux colonnes calculées.
+// Chaque définition est à lire séparément. K01 à K15 et A01 à A05 renvoient au tableau du rapport.
+
+// M01    Mesure    commandes    K01
+// Additionne le montant HT des commandes terminées dans le contexte sélectionné.
+CA HT =
+CALCULATE(
+    SUM(commandes[ca_ht]),
+    commandes[statut] = "Terminee"
+)
+
+// M02    Mesure    commandes    K04, K08
+// Compte toutes les commandes valides, quel que soit leur statut.
+Commandes =
+COUNTROWS(commandes)
+
+// M03    Mesure    commandes    K02, K03, K05
+// Compte les commandes terminées qui servent de base aux indicateurs de service.
+Commandes terminees =
+CALCULATE(
+    COUNTROWS(commandes),
+    commandes[statut] = "Terminee"
+)
+
+// M04    Mesure    commandes    K02
+// Rapporte les ventes au nombre de commandes terminées.
+Ticket moyen =
+DIVIDE([CA HT], [Commandes terminees])
+
+// M05    Mesure    commandes    K03
+// Compare chaque délai à sa promesse et divise le nombre de succès par les commandes terminées.
+Ponctualite =
+DIVIDE(
+    COUNTROWS(
+        FILTER(
+            commandes,
+            commandes[statut] = "Terminee"
+                && commandes[delai_min] <= commandes[promesse_min]
+        )
+    ),
+    [Commandes terminees]
+)
+
+// M06    Mesure    commandes    K04
+// Rapporte les commandes annulées à toutes les commandes valides.
+Taux annulation =
+DIVIDE(
+    CALCULATE(COUNTROWS(commandes), commandes[statut] = "Annulee"),
+    [Commandes]
+)
+
+// M07    Mesure    commandes    K05
+// Calcule le délai moyen en minutes des seules commandes terminées.
+Delai moyen =
+CALCULATE(
+    AVERAGE(commandes[delai_min]),
+    commandes[statut] = "Terminee"
+)
+
+// M08    Mesure    commandes    K06, K07
+// Isole le coût des matières des commandes terminées pour les contrôles.
+Cout matiere =
+CALCULATE(
+    SUM(commandes[cout_matiere]),
+    commandes[statut] = "Terminee"
+)
+
+// M09    Mesure    commandes    K06, K07
+// Cumule les pertes des journées et des sites sélectionnés.
+Pertes =
+SUM(stocks_jour[pertes])
+
+// M10    Mesure    avis    K13, K14
+// Compte les réponses enregistrées dans avis.
+Reponses =
+COUNTROWS(avis)
+
+// M11    Mesure    avis    K13
+// Calcule la proportion de répondants satisfaits.
+CSAT =
+DIVIDE(
+    CALCULATE(COUNTROWS(avis), avis[note] >= 4),
+    [Reponses]
+)
+
+// M12    Mesure    stocks_jour    K15
+// Sélectionne la dernière date du contexte et additionne les clôtures des sites.
+Stock final =
+VAR DerniereDate = MAX(calendrier[date])
+RETURN
+    CALCULATE(
+        SUM(stocks_jour[stock_cloture]),
+        calendrier[date] = DerniereDate
+    )
+
+// M13    Mesure    stocks_jour    K15
+// Divise le stock final par la consommation quotidienne moyenne du périmètre.
+Couverture jours =
+VAR ConsommationParJour =
+    DIVIDE(
+        SUM(stocks_jour[consommation]),
+        DISTINCTCOUNT(calendrier[date])
+    )
+RETURN
+    DIVIDE([Stock final], ConsommationParJour)
+
+// M14    Mesure    avis    K14
+// Compte les invitations envoyées pour le périmètre sélectionné.
+Invitations =
+COUNTROWS(invitations)
+
+// M15    Mesure    avis    K14
+// Rapporte les réponses reçues aux invitations.
+Taux reponse =
+DIVIDE([Reponses], [Invitations])
+
+// M16    Mesure    livraisons    K11
+// Compte les livraisons enregistrées pour le site et la période.
+Livraisons =
+COUNTROWS(livraisons)
+
+// M17    Mesure    livraisons    K11
+// Additionne le champ binaire qui vaut 1 pour une livraison à l’heure.
+Livraisons a heure =
+SUM(livraisons[a_heure])
+
+// M18    Mesure    livraisons    K11
+// Mesure la proportion des livraisons remises dans le délai annoncé.
+Ponctualite livraison =
+DIVIDE([Livraisons a heure], [Livraisons])
+
+// M19    Mesure    livraisons    K05, K11
+// Isole le délai total moyen du canal de livraison.
+Delai livraison =
+AVERAGE(livraisons[delai_total_min])
+
+// M20    Mesure    stocks_jour    K06
+// Rapporte les pertes à la somme des coûts matières et des pertes.
+Taux pertes =
+DIVIDE(
+    [Pertes],
+    SUM(commandes[cout_matiere]) + [Pertes]
+)
+
+// M21    Mesure    commandes    K07
+// Exprime le solde après coûts matières et pertes en proportion du CA HT.
+Marge matieres =
+DIVIDE(
+    [CA HT] - SUM(commandes[cout_matiere]) - [Pertes],
+    [CA HT]
+)
+
+// M22    Mesure    approvisionnements    K12
+// Compte les réceptions observées, une ligne correspondant à une réception.
+Receptions =
+COUNTROWS(approvisionnements)
+
+// M23    Mesure    approvisionnements    K12
+// Cumule les montants HT pour situer le poids des fournisseurs.
+Achats receptionnes =
+SUM(approvisionnements[montant_ht])
+
+// M24    Mesure    approvisionnements    K12
+// Additionne les indicateurs de respect de la date prévue et rapporte ce total aux réceptions.
+Ponctualite fournisseurs =
+DIVIDE(SUM(approvisionnements[a_heure]), [Receptions])
+
+// M25    Mesure    avis    K13
+// Conserve les notes de 4 ou 5 dans le comptage des réponses.
+Reponses satisfaites =
+CALCULATE([Reponses], avis[note] >= 4)
+
+// M26    Mesure    commandes    K08
+// Compte les délais de synchronisation renseignés et inférieurs ou égaux à 15 minutes.
+Sync 15 min =
+DIVIDE(
+    CALCULATE(
+        COUNTROWS(commandes),
+        NOT ISBLANK(commandes[sync_min]) && commandes[sync_min] <= 15
+    ),
+    COUNTROWS(commandes)
+)
+
+// M27    Mesure    stocks_jour    K09
+// Pondère la disponibilité par les minutes d’ouverture cumulées des établissements.
+Disponibilite SI =
+VAR Ouverture = SUM(stocks_jour[minutes_ouverture])
+VAR Indisponibilite = SUM(stocks_jour[minutes_indispo])
+RETURN
+    DIVIDE(Ouverture - Indisponibilite, Ouverture)
+
+// M28    Mesure    commandes_brutes    K10
+// Compte les lignes du fichier brut chargé.
+Lignes brutes =
+COUNTROWS(commandes_brutes)
+
+// M29    Mesure    rejets_qualite    K10
+// Compte les lignes du journal de rejets.
+Lignes rejetees =
+COUNTROWS(rejets_qualite)
+
+// M30    Mesure    rejets_qualite    K10
+// Divise le nombre de rejets par le volume importé.
+Taux defauts import global =
+DIVIDE([Lignes rejetees], [Lignes brutes])
+
+// M31    Mesure    commandes    K10
+// Retire les filtres du rapport pour retrouver le total des commandes valides.
+Commandes globales =
+CALCULATE(COUNTROWS(commandes), REMOVEFILTERS())
+
+// M32    Mesure    Bilan_Qualite    K01
+// Compose un libellé avec le restaurant et son CA en DT lorsqu’un seul nom est sélectionné. Cette mesure appartient au premier comparatif.
+Comparatif restaurant =
+VAR Nom = SELECTEDVALUE(restaurants[restaurant])
+VAR CA = [CA HT]
+RETURN
+    IF(
+        NOT ISBLANK(Nom) && NOT ISBLANK(CA),
+        Nom & " · " & FORMAT(CA, "#,##0.00", "fr-FR") & " DT"
+    )
+
+// M33    Mesure    Bilan_Qualite    K15
+// Calcule le taux de variation du stock face au mois précédent, puis ajoute la flèche et le nom du mois.
+Tendance Stock =
+VAR Actuel = [Stock final]
+VAR Precedent =
+    CALCULATE(
+        [Stock final],
+        REMOVEFILTERS(calendrier),
+        PREVIOUSMONTH(calendrier[date])
+    )
+VAR Variation =
+    DIVIDE(Actuel - Precedent, Precedent)
+VAR MoisPrecedent =
+    FORMAT(
+        EDATE(MAX(calendrier[date]), -1),
+        "mmmm",
+        "fr-FR"
+    )
+RETURN
+IF(
+    ISBLANK(Actuel) ||
+    ISBLANK(Variation) ||
+    NOT HASONEVALUE(calendrier[mois]),
+    BLANK(),
+    SWITCH(
+        TRUE(),
+        Variation > 0, "▲ ",
+        Variation < 0, "▼ ",
+        "● "
+    )
+    & FORMAT(ABS(Variation), "0.00 %", "fr-FR")
+    & " vs " & MoisPrecedent
+)
+
+// M34    Mesure    Bilan_Qualite    K15
+// Exprime la différence de couverture en jours. L’affichage reste vide si la comparaison est impossible.
+Tendance Couverture =
+VAR Actuel = [Couverture jours]
+VAR Precedent =
+    CALCULATE(
+        [Couverture jours],
+        REMOVEFILTERS(calendrier),
+        PREVIOUSMONTH(calendrier[date])
+    )
+VAR Ecart = ROUND(Actuel - Precedent, 2)
+VAR MoisPrecedent =
+    FORMAT(
+        EDATE(MAX(calendrier[date]), -1),
+        "mmmm",
+        "fr-FR"
+    )
+RETURN
+IF(
+    ISBLANK(Actuel) ||
+    ISBLANK(Precedent) ||
+    NOT HASONEVALUE(calendrier[mois]),
+    BLANK(),
+    SWITCH(
+        TRUE(),
+        Ecart > 0, "▲ ",
+        Ecart < 0, "▼ ",
+        "● "
+    )
+    & FORMAT(ABS(Ecart), "0.00", "fr-FR")
+    & " j vs " & MoisPrecedent
+)
+
+// M35    Mesure    Bilan_Qualite    K12
+// Fixe la borne haute de la jauge à 1, soit 100 %.
+Max Jauge =
+1
+
+// M36    Mesure    Bilan_Qualite    K12
+// Compte les arrivées datées dont le drapeau de ponctualité vaut zéro. COALESCE renvoie 0 en l’absence de retard.
+Réceptions en retard =
+COALESCE(
+    CALCULATE(
+        COUNTROWS(approvisionnements),
+        approvisionnements[a_heure] == 0,
+        NOT ISBLANK(approvisionnements[date_reception])
+    ),
+    0
+)
+
+// M37    Mesure    Bilan_Qualite    K12
+// Arrondit à l’entier inférieur la limite de 5 % et signale le nombre de retards excédentaires.
+Alerte Retards =
+VAR TotalRecu = [Receptions]
+VAR Limite = INT(TotalRecu * 0.05)
+VAR Ecart = [Réceptions en retard] - Limite
+RETURN
+IF(
+    TotalRecu > 0,
+    IF(
+        Ecart > 0,
+        "⚠ Seuil dépassé de " & Ecart,
+        "✓ Objectif atteint"
+    )
+    & "  ·  Maximum : " & Limite
+)
+
+// M38    Mesure    avis    K13
+// Construit un texte indiquant le nombre d’avis satisfaits.
+Detail CSAT =
+IF(
+    [Reponses] > 0,
+    FORMAT([Reponses satisfaites], "0")
+        & " avis à 4 ou 5 "
+        & UNICHAR(9733),
+    BLANK()
+)
+
+// M39    Mesure    avis    K13
+// Calcule la moyenne arithmétique des notes sur cinq.
+Note moyenne =
+AVERAGE('avis'[note])
+
+// M40    Mesure    avis    K13
+// Arrondit la note à l’entier pour afficher les étoiles pleines et vides.
+Etoiles clients =
+VAR Moyenne = [Note moyenne]
+VAR Pleines = ROUND(Moyenne, 0)
+RETURN
+IF(
+    ISBLANK(Moyenne),
+    BLANK(),
+    REPT(UNICHAR(9733), Pleines) &
+    REPT(UNICHAR(9734), 5 - Pleines)
+)
+
+// M41    Mesure    avis    K13
+// Soustrait les réponses de la note courante du total des notes sélectionnées.
+Autres avis =
+VAR TotalAvis =
+    CALCULATE(
+        [Reponses],
+        ALLSELECTED('avis'[Note etoile])
+    )
+RETURN
+    TotalAvis - [Reponses]
+
+// M42    Mesure    avis    K13
+// Garde la sélection de dates et retire le détail du jour pour tracer le taux de la période.
+CSAT periode =
+IF(
+    [Reponses] > 0,
+    CALCULATE(
+        [CSAT],
+        ALLSELECTED('avis'[date])
+    ),
+    BLANK()
+)
+
+// M43    Mesure    avis    K13
+// Ne conserve que le jour du meilleur CSAT. La première date départage les ex æquo.
+CSAT Maximum =
+VAR Jours =
+    FILTER(
+        ALLSELECTED('avis'[date]),
+        [Reponses] > 0 && NOT ISBLANK([CSAT])
+    )
+VAR MeilleurJour =
+    TOPN(1, Jours, [CSAT], DESC, 'avis'[date], ASC)
+RETURN
+    IF(
+        SELECTEDVALUE('avis'[date]) IN MeilleurJour,
+        [CSAT],
+        BLANK()
+    )
+
+// M44    Mesure    avis    K13
+// Repère le plus faible CSAT parmi les jours comportant au moins une réponse.
+CSAT Minimum =
+VAR Jours =
+    FILTER(
+        ALLSELECTED('avis'[date]),
+        [Reponses] > 0 && NOT ISBLANK([CSAT])
+    )
+VAR PireJour =
+    TOPN(1, Jours, [CSAT], ASC, 'avis'[date], ASC)
+RETURN
+    IF(
+        SELECTEDVALUE('avis'[date]) IN PireJour,
+        [CSAT],
+        BLANK()
+    )
+
+// M45    Mesure    Bilan_Qualite    K08
+// Compare le taux du restaurant au taux de la sélection, en points. Le total reste vide.
+Ecart Synchro =
+VAR TauxRestaurant = [Sync 15 min]
+VAR TauxGlobal =
+    CALCULATE(
+        [Sync 15 min],
+        ALLSELECTED(restaurants[restaurant])
+    )
+RETURN
+    IF(
+        ISINSCOPE(restaurants[restaurant])
+            && NOT ISBLANK(TauxRestaurant)
+            && NOT ISBLANK(TauxGlobal),
+        ROUND((TauxRestaurant - TauxGlobal) * 100, 2),
+        BLANK()
+    )
+
+// M46    Mesure    Bilan_Qualite    K08
+// Attribue une couleur à l’écart selon son signe et préserve les cellules vides.
+Couleur Ecart Synchro =
+VAR Ecart = [Ecart Synchro]
+RETURN
+    SWITCH(
+        TRUE(),
+        ISBLANK(Ecart), BLANK(),
+        Ecart > 0, "#63E6AE",
+        Ecart < 0, "#E57373",
+        "#C1CEC7"
+    )
+
+// M47    Mesure    bilan_rejets    K10
+// Retire le filtre sur le motif pour calculer la part de chaque cause parmi les rejets.
+Part des rejets =
+DIVIDE(
+    SUM(bilan_rejets[lignes]),
+    CALCULATE(
+        SUM(bilan_rejets[lignes]),
+        REMOVEFILTERS(bilan_rejets[motif])
+    )
+)
+
+// M48    Mesure    bilan_rejets    K10
+// Repère la plus grande part dans la sélection et lui attribue la couleur orange.
+Couleur Motif =
+VAR PartActuelle = [Part des rejets]
+VAR PartMax =
+    MAXX(
+        ALLSELECTED(bilan_rejets[motif]),
+        [Part des rejets]
+    )
+RETURN
+    IF(
+        PartActuelle = PartMax,
+        "#FFB65F",
+        "#9BBBA8"
+    )
+
+// M49    Mesure    rejets_qualite    K10
+// Calcule le complément du taux de rejet pour la barre de qualité.
+Taux non rejete =
+VAR TauxRejet = [Taux defauts import global]
+RETURN
+    IF(
+        NOT ISBLANK(TauxRejet),
+        1 - TauxRejet
+    )
+
+// M50    Mesure    Bilan_Qualite    K01, K02, K03, K13
+// Produit un comparatif des restaurants au format SVG dans la première version de Direction.
+RL Direction =
+VAR _sites =
+    ADDCOLUMNS(
+        FILTER(VALUES('restaurants'[restaurant]), NOT ISBLANK('restaurants'[restaurant])),
+        "@rev", CALCULATE(SUM('commandes'[ca_ht]), KEEPFILTERS('commandes'[statut] = "Terminee")),
+        "@n", CALCULATE(COUNTROWS('commandes'), KEEPFILTERS('commandes'[statut] = "Terminee")),
+        "@pun", CALCULATE(
+            AVERAGEX(
+                FILTER('commandes', 'commandes'[statut] = "Terminee"),
+                IF('commandes'[delai_min] <= 'commandes'[promesse_min], 1, 0)
+            )
+        ),
+        "@csat", CALCULATE([CSAT])
+    )
+VAR _shown =
+    TOPN(3, FILTER(_sites, [@n] > 0 || NOT ISBLANK([@csat])), [@rev], DESC, 'restaurants'[restaurant], ASC)
+VAR _items =
+    CONCATENATEX(
+        _shown,
+        VAR _rest = 'restaurants'[restaurant]
+        VAR _rev = [@rev]
+        VAR _rank =
+            COUNTROWS(
+                FILTER(_shown, [@rev] > _rev || ([@rev] = _rev && 'restaurants'[restaurant] < _rest))
+            ) + 0
+        VAR _top = 78 + _rank * 24 + (3 - COUNTROWS(_shown)) * 12
+        VAR _name = SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(_rest, "&", "&amp;"), "<", "&lt;"), ">", "&gt;")
+        RETURN
+        "<g transform='translate(0 "
+        & FORMAT(_top, "0", "en-US")
+        & ")'>"
+        & "<text x='20' y='0' fill='#F6F1E7' font-size='15' font-weight='600' text-anchor='start'>"
+        & _name
+        & "</text>"
+        & "<text x='364' y='0' fill='#F6F1E7' font-size='15' font-weight='500' text-anchor='end'>"
+        & IF(ISBLANK([@rev]), "—", FORMAT([@rev], "#,0.00", "fr-FR"))
+        & "</text>"
+        & "<text x='527' y='0' fill='#F6F1E7' font-size='15' font-weight='500' text-anchor='end'>"
+        & IF(ISBLANK([@n]), "—", FORMAT([@n], "#,0", "fr-FR"))
+        & "</text>"
+        & "<text x='721' y='0' fill='#F6F1E7' font-size='15' font-weight='500' text-anchor='end'>"
+        & IF(ISBLANK(DIVIDE([@rev], [@n])), "—", FORMAT(DIVIDE([@rev], [@n]), "0.00", "fr-FR"))
+        & "</text><circle cx='834' cy='-5.7' r='4' fill='"
+        & IF(ISBLANK([@pun]), "#66766D", IF([@pun] >= 0.9, "#76DFB8", "#FFB65F"))
+        & "'/>"
+        & "<text x='911' y='0' fill='#F6F1E7' font-size='15' font-weight='600' text-anchor='end'>"
+        & IF(ISBLANK([@pun]), "—", FORMAT([@pun], "0.00%", "fr-FR"))
+        & "</text>"
+        & "<rect x='956' y='-9' width='108' height='6' rx='3' fill='#3D4B44'/>"
+        & "<rect x='956' y='-9' width='"
+        & FORMAT(108 * COALESCE([@csat], 0), "0.0", "en-US")
+        & "' height='6' rx='3' fill='#A6C6B6'/>"
+        & "<rect x='1042' y='-12' width='1.5' height='12' rx='0' fill='#F6F1E7'/>"
+        & "<text x='1146' y='0' fill='#F6F1E7' font-size='15' font-weight='600' text-anchor='end'>"
+        & IF(ISBLANK([@csat]), "—", FORMAT([@csat], "0.00%", "fr-FR"))
+        & "</text></g>",
+        "",
+        [@rev], DESC,
+        'restaurants'[restaurant], ASC
+    )
+VAR _svg =
+        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1168 140' width='1168' height='140' font-family='Segoe UI,Arial,sans-serif'>"
+        & "<rect x='0' y='0' width='1168' height='140' rx='14' fill='#202523'/>"
+        & "<text x='20' y='27' fill='#F6F1E7' font-size='18' font-weight='650' text-anchor='start'>Ventes et qualité de service</text>"
+        & "<text x='1147' y='26' fill='#C1CEC7' font-size='13' font-weight='400' text-anchor='end'>Objectifs  ·  Ponctualité 90 %    /    CSAT 80 %</text>"
+        & "<text x='20' y='51' fill='#FFB65F' font-size='14' font-weight='550' text-anchor='start'>Restaurant</text>"
+        & "<text x='364' y='51' fill='#FFB65F' font-size='14' font-weight='550' text-anchor='end'>CA HT (DT)</text>"
+        & "<text x='527' y='51' fill='#FFB65F' font-size='14' font-weight='550' text-anchor='end'>Commandes</text>"
+        & "<text x='721' y='51' fill='#FFB65F' font-size='14' font-weight='550' text-anchor='end'>Panier moyen (DT)</text>"
+        & "<text x='911' y='51' fill='#FFB65F' font-size='14' font-weight='550' text-anchor='end'>Ponctualité</text>"
+        & "<text x='1146' y='51' fill='#FFB65F' font-size='14' font-weight='550' text-anchor='end'>CSAT</text>"
+        & "<rect x='20' y='59' width='1127' height='1' rx='0' fill='#3A4741'/>"
+        & IF(COUNTROWS(_shown) > 0, _items, "<text x='20' y='104' fill='#C1CEC7' font-size='15'>Aucune donnée pour cette sélection</text>")
+        & "</svg>"
+RETURN
+    "data:image/svg+xml;utf8," &
+    SUBSTITUTE(
+        SUBSTITUTE(_svg, "%", "%25"),
+        "#", "%23"
+    )
+
+// M51    Mesure    commandes    K01
+// Reprend les mêmes mois un an plus tôt si tous les mois de comparaison existent.
+CA N-1 =
+VAR Periode = VALUES(calendrier[mois])
+VAR Decalee = SELECTCOLUMNS(Periode, "M", EDATE(calendrier[mois], -12))
+VAR MoisPresents = CALCULATE(DISTINCTCOUNT(calendrier[mois]), REMOVEFILTERS(calendrier), TREATAS(Decalee, calendrier[mois]))
+RETURN IF(MoisPresents = COUNTROWS(Periode), CALCULATE([CA HT], REMOVEFILTERS(calendrier), TREATAS(Decalee, calendrier[mois])))
+
+// M52    Mesure    commandes    K01
+// Exprime l’évolution des ventes par rapport à la période comparable de l’année précédente.
+Evolution CA N-1 =
+VAR BaseCA = [CA N-1] RETURN DIVIDE([CA HT]-BaseCA,BaseCA)
+
+// M53    Mesure    commandes    K01
+// Décale chaque mois sélectionné d’un mois et vérifie que la période est complète.
+CA M-1 =
+VAR Periode = VALUES(calendrier[mois])
+VAR Decalee = SELECTCOLUMNS(Periode, "M", EDATE(calendrier[mois], -1))
+VAR MoisPresents = CALCULATE(DISTINCTCOUNT(calendrier[mois]), REMOVEFILTERS(calendrier), TREATAS(Decalee, calendrier[mois]))
+RETURN IF(MoisPresents = COUNTROWS(Periode), CALCULATE([CA HT], REMOVEFILTERS(calendrier), TREATAS(Decalee, calendrier[mois])))
+
+// M54    Mesure    commandes    K01
+// Rapporte la variation des ventes au CA de la période décalée d’un mois.
+Evolution CA M-1 =
+VAR BaseCA = [CA M-1] RETURN DIVIDE([CA HT]-BaseCA,BaseCA)
+
+// M55    Mesure    commandes    K01
+// Calcule une moyenne sur sept jours consécutifs si le calendrier couvre toute la fenêtre.
+CA moyen 7 jours =
+VAR Jour = MAX(calendrier[date])
+VAR Jours = FILTER(ALL(calendrier), calendrier[date] > Jour - 7 && calendrier[date] <= Jour)
+RETURN IF(COUNTROWS(Jours)=7, CALCULATE([CA HT], REMOVEFILTERS(calendrier), Jours) / 7)
+
+// M56    Mesure    commandes    K03
+// Compte les commandes terminées dont le délai dépasse la promesse du canal.
+Retards commandes =
+COUNTROWS(FILTER(commandes,commandes[statut]="Terminee" && commandes[delai_min] > commandes[promesse_min]))
+
+// M57    Mesure    commandes    K01
+// Compte les dates distinctes disponibles dans le calendrier filtré.
+Jours historiques =
+DISTINCTCOUNT(calendrier[date])
+
+// M58    Mesure    previsions    A01
+// Additionne les estimations de la semaine future dans le périmètre sélectionné.
+CA prevu 7 jours =
+CALCULATE(SUM(previsions[prevision]),previsions[groupe]="Futur")
+
+// M59    Mesure    previsions    A01
+// Additionne les ventes réellement présentes dans la série de test. Les jours futurs restent vides.
+CA observe =
+SUM(previsions[reel])
+
+// M60    Mesure    previsions    A01
+// Alimente la courbe des ventes estimées pendant le test et la semaine projetée.
+CA estime =
+SUM(previsions[prevision])
+
+// M61    Mesure    previsions    A02
+// Calcule la moyenne des erreurs absolues du modèle sur les seuls jours du test.
+MAE modele =
+CALCULATE(AVERAGE(previsions[ecart_abs]),previsions[groupe]="Test")
+
+// M62    Mesure    previsions    A03
+// Calcule la même erreur pour la référence du même jour de la semaine précédente.
+MAE reference =
+CALCULATE(AVERAGE(previsions[erreur_ref]),previsions[groupe]="Test")
+
+// M63    Mesure    previsions    A04
+// Rapporte la somme des écarts absolus au CA observé. Les deux valeurs sont vides pour le futur.
+WAPE test =
+DIVIDE(SUM(previsions[ecart_abs]),SUM(previsions[reel]))
+
+// M64    Mesure    previsions    A01
+// Additionne la projection obtenue en reprenant chaque vente de sept jours plus tôt.
+CA semaine precedente =
+CALCULATE(SUM(previsions[reference]),previsions[groupe]="Futur")
+
+// M65    Mesure    risques    A05
+// Donne le même poids à chaque combinaison de date, restaurant et canal présente dans la sélection.
+Risque moyen =
+AVERAGE(risques[risque])
+
+// C01    Colonne    fournisseurs    K12
+// Dans fournisseurs, supprime la mention « (fictif) » et les espaces inutiles pour les axes.
+Nom fournisseur =
+TRIM(
+    SUBSTITUTE(
+        'fournisseurs'[fournisseur],
+        "(fictif)",
+        ""
+    )
+)
+
+// C02    Colonne    avis    K13
+// Dans avis, transforme la note numérique en libellé avec étoile et conserve les valeurs vides.
+Note etoile =
+IF(
+    ISBLANK('avis'[note]),
+    BLANK(),
+    FORMAT('avis'[note], "0") & " " & UNICHAR(9733)
+)

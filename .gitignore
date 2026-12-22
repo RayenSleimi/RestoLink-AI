@@ -1,0 +1,16 @@
+*.pbix
+*.pbit
+.pbi/
+PowerBI/local/
+.env
+.env.*
+.venv/
+__pycache__/
+*.pyc
+.streamlit/secrets.toml
+Donnees/Resultats/activite.csv
+Donnees/Resultats/achats_detail.csv
+Donnees/Resultats/controle.json
+Donnees/Resultats/test_retards.csv
+Thumbs.db
+.DS_Store
