@@ -59,8 +59,6 @@ Rscript Code\verification.R
 
 ## Authors
 
-## Authors
-
 Developed jointly by [Rayen Sleimi](https://github.com/RayenSleimi) and [Ayoub Ben Khali](https://github.com/ayoub-benkhali).
 
 RestoLink AI started as an academic Business Intelligence project at ESEN Manouba and evolved into a personal project combining data engineering, business intelligence, machine learning and generative AI.
