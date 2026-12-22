@@ -59,4 +59,18 @@ Rscript Code\verification.R
 
 ## Authors
 
-[Rayen Sleimi](https://github.com/rayensleimi) built the first KPI pages. [Ayoub Ben Khali](https://github.com/ayoub-benkhali) developed the dashboard design and navigation. We worked on RestoLink as a Business Intelligence project at ESEN Manouba.
+## Authors
+
+Developed jointly by [Rayen Sleimi](https://github.com/RayenSleimi) and [Ayoub Ben Khali](https://github.com/ayoub-benkhali).
+
+RestoLink AI started as an academic Business Intelligence project at ESEN Manouba and evolved into a personal project combining data engineering, business intelligence, machine learning and generative AI.
+
+Together, we worked on:
+
+- Data preparation, transformation and quality control
+- Dimensional modeling and DAX measures
+- Interactive Power BI dashboards and UI/UX design
+- Sales forecasting and delay risk prediction
+- Statistical validation using Python and R
+- Local AI assistant integration with Ollama, Qwen and Streamlit
+- Testing, documentation and integration of the complete solution
