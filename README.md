@@ -56,6 +56,8 @@ python Code\analyse.py
 python Code\previsions.py
 Rscript Code\verification.R
 ```
+Use Ctrl + Click on the sidebar icons to navigate between dashboards in Power BI Desktop
+
 
 ## Authors
 
